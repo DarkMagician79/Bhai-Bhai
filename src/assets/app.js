@@ -226,7 +226,7 @@
     if (next.some((c, i) => list.children[i] !== c.el)) list.append(...next.map((c) => c.el));
     for (const c of cards) {
       c.el.hidden = !shown.has(c);
-      paintMatch($('h3', c.el), c.name, q);
+      paintMatch($('h3 a', c.el), c.name, q);
       paintMatch($('.host-text', c.el), c.el.dataset.host, q);
       keepEnding($('.host-text', c.el));
     }

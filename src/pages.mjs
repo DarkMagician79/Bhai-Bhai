@@ -9,7 +9,7 @@ const initials = (name) => {
 };
 
 const card = (p) => `<li class="card" id="p-${p.id}" data-id="${p.id}" data-order="${p.order}" data-name="${esc(p.name)}" data-host="${p.host}" data-aliases="${esc(p.aliases.join('|'))}" data-tags="${p.tags.join(' ')}">
-<div class="card-top">${p.logo ? `<img class="tile" src="${p.logo}" alt="" width="56" height="56" loading="lazy" decoding="async">` : `<span class="tile" aria-hidden="true">${initials(p.name)}</span>`}<h3>${esc(p.name)}</h3>
+<div class="card-top">${p.logo ? `<img class="tile" src="${p.logo}" alt="" width="56" height="56" loading="lazy" decoding="async">` : `<span class="tile" aria-hidden="true">${initials(p.name)}</span>`}<h3><a href="/${p.id}/">${esc(p.name)}</a></h3>
 <button class="save js-only" type="button">${icons.save}<span class="save-text">Save</span><span class="vh save-extra"> ${esc(p.name)}</span></button></div>
 <p class="host"><span class="vh">Destination: </span><span class="host-text">${p.host.replace(/\.(?=[^.]+$)/, '<wbr>.')}</span></p>
 ${p.shared ? `<p class="shared">${esc(p.shared)}</p>\n` : ''}<div class="card-actions"><a class="visit" href="${esc(p.url)}" target="_blank" rel="sponsored noopener">Visit ${esc(p.name)}<span class="vh"> (opens in a new tab)</span></a><button class="copy js-only" type="button"><span class="copy-text">Copy link</span><span class="vh"> for ${esc(p.name)}</span></button></div>
@@ -67,7 +67,7 @@ ${filters.map(([id, label]) => `<button type="button" data-filter="${id}" aria-p
 <div class="sort"><label for="sort">Sort</label><select id="sort"><option value="az">Name: A–Z</option><option value="za">Name: Z–A</option></select></div>
 </div>
 <p class="notice js-only" id="storage-note" hidden>This browser is blocking site storage, so saved platforms last only until you close or reload this page.</p>
-<p class="disclosure"><strong>Referral links.</strong> Yono Bhai may earn a commission when you use a referral link. Each platform sets its own terms and handles accounts and payments. Links open in a new tab. We have not verified live redirects, operators or bonus offers. <a href="/referral-disclosure/">Read the disclosure</a></p>
+<p class="disclosure"><strong>Referral links.</strong> Yono Bhai may earn a commission when you use a referral link. Each platform sets its own terms and handles accounts and payments. Links open in a new tab. We opened each website in December 2026 but have not verified operators, licences or bonus offers. <a href="/referral-disclosure/">Read the disclosure</a></p>
 <ul class="cards" id="cards">
 ${platforms.map(card).join('\n')}
 </ul>
@@ -119,12 +119,13 @@ export function pages(site) {
     home(site),
     {
       path: '/guides/', type: 'CollectionPage', crumbs: [], crumb: 'Guides', h1: 'Guides',
-      title: 'Guides to bonus terms and referral links | Yono Bhai',
-      description: 'Two short guides from Yono Bhai: how to read the terms of a sign-up bonus, and how to check where a game referral link goes before you open it.',
+      title: 'Guides to bonuses, referral links and games | Yono Bhai',
+      description: 'Three short guides from Yono Bhai: how to read sign-up bonus terms, check where a referral link goes, and understand the games these platforms offer.',
       lead: 'Read one before you register, or keep it open while you check an offer.',
       body: `<ul class="guide-list">
 <li><h2><a href="/guides/bonus-terms/">How to read bonus terms</a></h2><p>Find the four conditions that decide whether a sign-up offer is worth anything to you: eligibility, deposit, expiry and withdrawal.</p></li>
 <li><h2><a href="/guides/referral-links/">How to check a referral link</a></h2><p>Pick out the hostname and the referral code, and see what it means when two names share a link.</p></li>
+<li><h2><a href="/guides/games/">How the games work</a></h2><p>See the aim of Rummy, Teen Patti, Aviator and other common games, and which ones depend on chance.</p></li>
 </ul>`,
     },
     {
@@ -193,6 +194,39 @@ export function pages(site) {
 <p>Close the page, then <a href="/contact/#report-link">report the link</a> with the listing name and what you saw. Never send us passwords, verification codes or payment details.</p>`,
     },
     {
+      path: '/guides/games/', article: true, crumbs: guides, crumb: 'How the games work', h1: 'How the games work',
+      title: 'How rummy, Teen Patti and Aviator work | Yono Bhai',
+      description: 'The aim of Rummy, Teen Patti, Andar Bahar, Dragon Tiger, 7 Up Down, slots and Aviator in plain words, and how much each depends on chance.',
+      lead: 'These games appear again and again on the platforms we list. Here is the aim of each, and how much depends on luck.',
+      body: `${updated}
+<p>Rules, stakes and payouts vary by app, so read the rules inside the game before you play. In every game here that is played for money, you can lose your stake.</p>
+<h2>Card games between players</h2>
+<h3 id="rummy">Rummy</h3>
+<p>In Indian rummy, each player usually gets 13 cards. You draw and discard to arrange them into sequences, such as 5-6-7 of one suit, and sets, such as three kings. You need at least two sequences, and one must be made without a joker. Skill matters, but so do the cards you are dealt.</p>
+<h3 id="teen-patti">Teen Patti</h3>
+<p>Each player gets three cards and bets that their hand is the best, or that others will fold. A trail, or three of a kind, ranks highest. You can bet without looking at your cards, which is called playing blind.</p>
+<h3 id="texas-poker">Texas Poker</h3>
+<p>Usually this means Texas Hold’em. You get two private cards and share five on the table, then make the best five-card hand. Players bet in rounds and can fold at any point.</p>
+<h2>Board and tile games</h2>
+<h3 id="domino">Domino</h3>
+<p>Players take turns matching tiles by the number of dots. The first to use all their tiles usually wins the round.</p>
+<h3 id="ludo">Ludo</h3>
+<p>You roll a dice to move your pieces around the board and home. Choosing which piece to move takes some skill, but the dice decide how far you go.</p>
+<h2>Games of chance against the house</h2>
+<h3 id="dragon-tiger">Dragon Tiger</h3>
+<p>One card is dealt to Dragon and one to Tiger. You bet on which is higher. In many versions you lose half your stake on a tie, which gives the house its edge.</p>
+<h3 id="andar-bahar">Andar Bahar</h3>
+<p>One card is placed face up. Cards are then dealt to two sides, Andar and Bahar, until one matches its value. You bet on which side the match lands.</p>
+<h3 id="seven-up-down">7 Up Down</h3>
+<p>Two dice are rolled, and you bet on whether the total is below 7, exactly 7 or above 7. No choice you make changes the odds of the roll.</p>
+<h3 id="slots">Slots</h3>
+<p>You pay for each spin, and a random result decides whether symbols line up for a prize. Earlier spins do not affect the next one, so a win is never “due”.</p>
+<h3 id="crash">Aviator and other crash games</h3>
+<p>A multiplier climbs after you bet. You must cash out before it stops at a random point, or you lose the stake. Chicken Road works in a similar way: each step raises the possible payout and the risk. Apps and channels that claim to predict the result cannot be relied on.</p>
+<h2>Before you play for money</h2>
+<p>Being a game of skill does not make a game lawful to play for money. India’s 2025 law prohibits online money games of both kinds. Read <a href="/responsible-play/">responsible play</a>, or <a href="/#platforms">browse platforms</a> to see which games each website shows.</p>`,
+    },
+    {
       path: '/about/', type: 'AboutPage', crumbs: [], crumb: 'About', h1: 'About Yono Bhai',
       title: 'About Yono Bhai',
       description: 'Yono Bhai is a searchable directory of game referral links. Find out who runs it, how it is funded and what it does not do.',
@@ -200,7 +234,7 @@ export function pages(site) {
       body: `${updated}
 <h2>Who runs the directory</h2>${operator}
 <h2>What you can do here</h2>
-<p>Search ${platforms.length} listings by platform name or hostname, see which names share a link, and learn how to read the terms of a sign-up offer.</p>
+<p>Search ${platforms.length} listings by platform name or hostname, read what each platform’s website says, see which names share a link, and learn how to read the terms of a sign-up offer.</p>
 <h2>What we do not do</h2>
 <p>Yono Bhai does not run any listed platform. We do not hold accounts, take deposits, pay withdrawals or set bonus terms. For help with an account or a payment, contact the platform.</p>
 <h2>How we are funded</h2>
@@ -214,10 +248,11 @@ export function pages(site) {
       body: `${updated}
 <h2>What we check</h2>
 <p>We compare every link with our source register, show its hostname and flag names that share a destination. Filters such as Rummy or Slots are based on words in the platform’s name. They are not confirmed categories.</p>
+<p>For each platform page, we open the website the link leads to and record what it shows: the name, games, offer, app and support links. We also look up when the web address was registered. We do not create accounts, install apps or play. The page shows the date we checked, and the website may have changed since.</p>
 <h2>What we have not verified</h2>
-<p>We have not confirmed live redirects, who operates each platform, whether it is available where you live, or whether a bonus applies. A listing is not an endorsement.</p>
+<p>We have not confirmed who operates each platform, whether it holds a licence, whether it is available where you live, or whether a bonus applies. A listing is not an endorsement.</p>
 <h2>How we handle bonus offers</h2>
-<p>The links we hold contain no offer terms, so we show no bonus amounts. If we publish an offer, we will record its source, review date, conditions and expiry, and remove it when it ends.</p>
+<p>Platform pages quote the offer exactly as the platform’s website words it, with the date we saw it. If the website gives no conditions or expiry, we say so and call the offer unconfirmed. A quote is not a promise that you will receive it.</p>
 <h2>What earns a correction</h2>
 <ul><li>A link opens an unexpected website or no longer works.</li><li>A platform’s name is wrong or duplicated.</li><li>Our description of a shared link is inaccurate.</li></ul>
 <p>We keep the supplied name and link until a correction is confirmed. <a href="/contact/#report-link">Report a link</a> to start a review.</p>
@@ -284,7 +319,7 @@ ${config.gtmId ? `<h2>Analytics</h2>
       body: `${updated}
 <h2>Which links are referrals</h2><p>Every “Visit” link and copied link in the directory contains a referral code. If you register or play after using one, the platform may pay us. We therefore have a financial interest in your using these links.</p>
 <h2>What it means for you</h2><p>A referral code does not confirm a bonus. Each platform sets its own terms and handles accounts and payments. We do not know whether a platform offers different terms to people who arrive without a code.</p>
-<h2>How it affects the directory</h2><p>Commission does not change the listing order, which is alphabetical. We add no ratings, “best” labels or bonus claims to listings.</p>
+<h2>How it affects the directory</h2><p>Commission does not change the listing order, which is alphabetical. We add no ratings or “best” labels. Platform pages quote each website’s own offer and say which terms are missing.</p>
 <p>Read our <a href="/editorial-policy/">editorial policy</a> or <a href="/responsible-play/">advice on responsible play</a>.</p>`,
     },
     {

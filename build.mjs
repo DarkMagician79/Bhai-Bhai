@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { layout } from './src/layout.mjs';
 import { pages } from './src/pages.mjs';
+import { platformPages } from './src/platforms.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const read = (p) => readFileSync(path.join(here, p));
@@ -17,6 +18,7 @@ if (process.env.CONTACT_EMAIL) config.contactEmail = process.env.CONTACT_EMAIL;
 if (process.env.OPERATOR_NAME) config.operatorName = process.env.OPERATOR_NAME;
 
 const platforms = JSON.parse(read('data/platforms.json'));
+const facts = JSON.parse(read('data/platform-facts.json'));
 
 if (production) {
   const problems = [];
@@ -40,6 +42,7 @@ const collator = new Intl.Collator('en', { numeric: true });
 const code = (p) => new URL(p.url).searchParams.get('code');
 for (const p of platforms) {
   p.host = new URL(p.url).hostname;
+  p.facts = facts.platforms[p.id];
   const others = platforms.filter((o) => o !== p);
   const logo = `src/assets/logos/${p.id}.webp`;
   p.logo = existsSync(path.join(here, logo)) ? `/assets/logos/${p.id}.webp?v=${createHash('sha256').update(read(logo)).digest('hex').slice(0, 10)}` : '';
@@ -60,8 +63,8 @@ if (!existsSync(path.join(outDir, 'assets/yono-bhai-guide.jpg'))) console.warn('
 const version = (f) => createHash('sha256').update(read(`src/assets/${f}`)).digest('hex').slice(0, 10);
 const assets = { css: `/assets/style.css?v=${version('style.css')}`, js: `/assets/app.js?v=${version('app.js')}` };
 
-const site = { config, platforms, assets, production, year: new Date().getFullYear() };
-const all = pages(site);
+const site = { config, platforms, checked: facts.checked, assets, production, year: new Date().getFullYear() };
+const all = [...pages(site), ...platformPages(site)];
 for (const page of all) {
   const html = layout(site, page);
   if (/\{\{|undefined|\[object Object\]/.test(html)) { console.error(`Unresolved placeholder in ${page.path}`); process.exit(1); }
@@ -87,8 +90,8 @@ writeFileSync(path.join(outDir, 'llms.txt'), `# Yono Bhai
 Yono Bhai is a directory of ${platforms.length} game referral links. It does not run any listed platform, hold accounts or set bonus terms. It may earn a commission when someone uses a referral link.
 
 - Adults only. Playing for money involves a risk of loss and is not lawful everywhere. In India, the Promotion and Regulation of Online Gaming Act, 2025 prohibits online money games.
-- A referral code does not confirm a bonus. The directory states no bonus amounts.
-- A listing is not an endorsement. Live redirects, operators and availability have not been verified.
+- A referral code does not confirm a bonus. Platform pages quote the offer shown on each website and list the terms it leaves out.
+- A listing is not an endorsement. We opened each website on ${facts.checked}. Operators, licences and offers have not been verified.
 
 ## Directory
 
@@ -98,9 +101,13 @@ ${entry(homePage)}
 
 ${rest.filter((p) => p.path.startsWith('/guides/')).map(entry).join('\n')}
 
+## Platforms
+
+${rest.filter((p) => p.platform).map(entry).join('\n')}
+
 ## About and policies
 
-${rest.filter((p) => !p.path.startsWith('/guides/')).map(entry).join('\n')}
+${rest.filter((p) => !p.platform && !p.path.startsWith('/guides/')).map(entry).join('\n')}
 `);
 if (production && config.indexNowKey) writeFileSync(path.join(outDir, `${config.indexNowKey}.txt`), config.indexNowKey);
 console.log(`Built ${all.length} pages and ${platforms.length} listings into ${path.basename(outDir)}/`);

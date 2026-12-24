@@ -18,7 +18,7 @@ const navLinks = [
 
 const footerGroups = [
   ['Browse', [['/', 'Home'], ['/#platforms', 'All platforms'], ['/#bonus-checklist', 'Bonus checklist'], ['/#faq', 'FAQ'], ['/#saved', 'Saved']]],
-  ['Guides', [['/guides/bonus-terms/', 'How to read bonus terms'], ['/guides/referral-links/', 'How to check a referral link']]],
+  ['Guides', [['/guides/bonus-terms/', 'How to read bonus terms'], ['/guides/referral-links/', 'How to check a referral link'], ['/guides/games/', 'How the games work']]],
   ['About Yono Bhai', [['/about/', 'About'], ['/editorial-policy/', 'Editorial policy'], ['/contact/', 'Contact'], ['/contact/#report-link', 'Report a link']]],
   ['Policies', [['/privacy/', 'Privacy'], ['/terms/', 'Terms'], ['/referral-disclosure/', 'Referral disclosure'], ['/responsible-play/', 'Responsible play']]],
 ];
@@ -63,7 +63,7 @@ export function layout(site, page) {
   const main = page.path === '/' ? page.body : `
 <div class="page-head"><div class="wrap">
 ${crumbs ? `<nav aria-label="Breadcrumb"><ol class="crumbs">${crumbs.map(([href, name], i) => `<li>${i === crumbs.length - 1 ? `<span aria-current="page">${esc(name)}</span>` : `<a href="${href}">${esc(name)}</a>`}</li>`).join('')}</ol></nav>` : ''}
-<h1>${esc(page.h1)}</h1>
+${page.logo ? `<div class="head-title"><img class="tile" src="${page.logo}" alt="" width="56" height="56"><h1>${esc(page.h1)}</h1></div>` : `<h1>${esc(page.h1)}</h1>`}
 <p class="lead">${esc(page.lead)}</p>
 </div></div>
 <div class="wrap"><div class="prose">

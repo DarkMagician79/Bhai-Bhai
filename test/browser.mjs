@@ -10,6 +10,10 @@ const browser = engine === 'chrome' ? await pw.chromium.launch({ channel: 'chrom
 const axeSource = readFileSync('node_modules/axe-core/axe.min.js', 'utf8');
 const urls = Object.fromEntries([...readFileSync('Yono_Bhai_SEO_Website_Plan.md', 'utf8').matchAll(/^\| \d+ \| (.+?) \| <(https:[^>]+)> \|/gm)].map((m) => [m[1], m[2]]));
 const routes = [...(await (await fetch(base + '/sitemap.xml')).text()).matchAll(/<loc>https?:\/\/[^/]+(.+?)<\/loc>/g)].map((m) => m[1]);
+const ids = JSON.parse(readFileSync('data/platforms.json', 'utf8')).map((p) => p.id);
+const platformRoutes = routes.filter((r) => ids.includes(r.slice(1, -1)));
+// Platform pages share one template, so the slow checks use the ones that differ most. All 61 get the quick check below.
+const mixed = routes.filter((r) => !platformRoutes.includes(r) || ['/101z/', '/jaiho-slot/', '/rumble-rummy/', '/yono-games/', '/yes-spin/', '/top-rummy/'].includes(r));
 
 const tests = {};
 const names = (page) => page.locator('.card:visible h3').allTextContents();
@@ -222,7 +226,7 @@ tests['works without JavaScript'] = async ({ browser }) => {
   assert.equal(await page.locator('.visit:visible').count(), 61);
   assert.equal(await page.locator('.copy:visible, .save:visible, #search:visible, .menu-open:visible').count(), 0);
   assert.equal(await page.locator('.desktop-nav a:visible').count(), 5);
-  assert.equal(await page.locator('.footer-group a:visible').count(), 15);
+  assert.equal(await page.locator('.footer-group a:visible').count(), 16);
   await page.locator('summary').first().click();
   await page.locator('details p').first().waitFor({ state: 'visible' });
   await ctx.close();
@@ -237,7 +241,7 @@ tests['server returns genuine 404s and redirects'] = async () => {
 for (const width of [320, 360, 390, 768, 1024, 1440]) tests[`layout and axe at ${width}px`] = async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width, height: 800 });
-  for (const r of [...routes, '/missing']) {
+  for (const r of [...mixed, '/missing']) {
     await page.goto(base + r);
     const bad = await page.evaluate(() => {
       const out = [];
@@ -288,7 +292,7 @@ tests['pages do not jump while loading'] = async ({ page }) => {
   });
   for (const [width, height] of [[320, 1200], [412, 823], [1350, 940]]) {
     await page.setViewportSize({ width, height });
-    for (const r of [...routes, '/missing']) {
+    for (const r of [...mixed, '/missing']) {
       await page.goto(base + r);
       await page.waitForTimeout(250);
       const shift = await page.evaluate(() => window.shift);
@@ -304,6 +308,24 @@ tests['footer links stay available if the script fails'] = async ({ page }) => {
   const tops = await page.locator('.guide-list li').evaluateAll((all) => all.map((e) => e.getBoundingClientRect().top));
   assert.equal(tops[0], tops[1], 'guides sit side by side');
   await page.locator('.footer-group a').first().waitFor({ state: 'visible' });
+};
+
+tests['a card title opens its platform page'] = async ({ page }) => {
+  assert.equal(platformRoutes.length, 61);
+  await page.goto(base);
+  await card(page, '101Z').locator('h3 a').click();
+  await page.waitForURL('**/101z/');
+};
+
+for (const width of [320, 390]) for (const half of [0, 1]) tests[`platform pages at ${width}px, part ${half + 1}`] = async ({ page }) => {
+  await page.setViewportSize({ width, height: 800 });
+  for (const r of platformRoutes.filter((_, i) => i % 2 === half)) {
+    await page.goto(base + r);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${r} overflows`);
+    assert.ok(await page.locator('.facts').evaluate((e) => e.scrollWidth <= e.clientWidth + 1), `${r} facts table is cut off`);
+    assert.ok(await page.locator('.platform-visit a').isVisible(), r);
+    assert.ok(await page.locator('.head-title img').evaluate((i) => i.complete && i.naturalWidth === 168), `${r} logo`);
+  }
 };
 
 const queue = Object.entries(tests);

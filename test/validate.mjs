@@ -19,13 +19,16 @@ const data = JSON.parse(readFileSync('data/platforms.json', 'utf8'));
 ok(data.length === 61 && new Set(data.map((d) => d.id)).size === 61, 'data needs 61 unique IDs');
 register.forEach((r, i) => ok(data[i].no === r.no && data[i].name === r.name && data[i].url === r.url, `data mismatch at ${r.no} ${r.name}`));
 
+const facts = JSON.parse(readFileSync('data/platform-facts.json', 'utf8'));
+ok(Object.keys(facts.platforms).sort().join() === data.map((d) => d.id).sort().join(), 'every listing needs recorded facts');
+
 const walk = (d) => readdirSync(d).flatMap((f) => { const p = path.join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
 const pages = walk(dir).filter((f) => f.endsWith('.html')).map((f) => ({ route: '/' + path.relative(dir, f).replace(/\\/g, '/').replace(/index\.html$/, ''), html: readFileSync(f, 'utf8') }));
 const home = pages.find((p) => p.route === '/').html;
 
 const cards = home.split('<li class="card"').slice(1).map((c) => ({
   name: decode(c.match(/data-name="([^"]+)"/)[1]),
-  h3: decode(c.match(/<h3>([^<]+)/)[1]),
+  h3: decode(c.match(/<h3><a href="\/[a-z0-9-]+\/">([^<]+)/)[1]),
   hrefs: [...c.split('</li>')[0].matchAll(/href="([^"]+)"/g)].map((m) => m[1]),
   tag: c.match(/<a class="visit"[^>]+>/)[0],
   host: c.match(/Destination: <\/span><span class="host-text">(.+?)<\/span>/)[1].replace('<wbr>', ''),
@@ -36,8 +39,14 @@ for (const r of register) {
   const c = cards.filter((x) => x.name === r.name);
   ok(c.length === 1 && c[0].h3 === r.name, `${r.name}: expected one card`);
   if (!c[0]) continue;
-  ok(c[0].hrefs.length === 1 && decode(c[0].hrefs[0]) === r.url, `${r.name}: URL differs from the plan`);
-  ok(!/&(?!amp;)/.test(c[0].hrefs[0]), `${r.name}: unescaped ampersand`);
+  const id = data.find((d) => d.name === r.name).id;
+  ok(c[0].hrefs.length === 2 && c[0].hrefs[0] === `/${id}/` && decode(c[0].hrefs[1]) === r.url, `${r.name}: URL differs from the plan`);
+  const own = pages.find((p) => p.route === `/${id}/`)?.html || '';
+  const outbound = [...own.matchAll(/<a [^>]*href="(https?:[^"]+)"[^>]*>/g)];
+  ok(outbound.length === 1 && decode(outbound[0][1]) === r.url && /rel="sponsored noopener"/.test(outbound[0][0]), `${r.name}: its page must hold one outbound link, the plan's`);
+  ok(own.indexOf('may earn a commission') > 0 && own.indexOf('may earn a commission') < own.indexOf(outbound[0]?.[0]), `${r.name}: disclosure must precede the link`);
+  ok(own.includes(`“${facts.platforms[id].offer}”`) && own.includes(`datetime="${facts.checked}"`), `${r.name}: facts missing from its page`);
+  ok(!/&(?!amp;)/.test(c[0].hrefs[1]), `${r.name}: unescaped ampersand`);
   ok(c[0].host === new URL(r.url).hostname, `${r.name}: hostname`);
   ok(/rel="sponsored noopener"/.test(c[0].tag) && /target="_blank"/.test(c[0].tag), `${r.name}: rel or target`);
 }
