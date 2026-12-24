@@ -1,0 +1,17 @@
+{
+  "name": "yono-bhai",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "build:production": "node build.mjs --production",
+    "social-image": "node scripts/social-image.mjs",
+    "start": "node build.mjs && node server.mjs",
+    "test": "node test/validate.mjs",
+    "test:browser": "node test/browser.mjs"
+  },
+  "devDependencies": {
+    "axe-core": "^4.10.0",
+    "playwright-core": "^1.50.0"
+  }
+}
