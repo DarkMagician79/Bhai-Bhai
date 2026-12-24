@@ -98,7 +98,13 @@ ${page.noindex ? '' : `<link rel="canonical" href="${canonical}">
 <link rel="preload" href="/assets/bricolage.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${assets.css}">
 <script>document.documentElement.classList.add('js')</script>
-<script src="${assets.js}" defer onerror="document.documentElement.classList.remove('js')"></script>
+${production && config.gtmId ? `<script async src="https://www.googletagmanager.com/gtm.js?id=${config.gtmId}"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+` : ''}<script src="${assets.js}" defer onerror="document.documentElement.classList.remove('js')"></script>
 ${schema ? `<script type="application/ld+json">${JSON.stringify(schema).replace(/</g, '\\u003c')}</script>\n` : ''}</head>
 <body>
 <a class="skip" href="#main">Skip to content</a>

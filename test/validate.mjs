@@ -107,6 +107,11 @@ const locs = [...readFileSync(path.join(dir, 'sitemap.xml'), 'utf8').matchAll(/<
 ok(locs.sort().join() === pages.filter((p) => p.route !== '/404.html').map((p) => origin + p.route).sort().join(), 'sitemap must list every indexable page and nothing else');
 ok(readFileSync(path.join(dir, 'robots.txt'), 'utf8').includes(`Sitemap: ${origin}/sitemap.xml`), 'robots.txt sitemap line');
 
+const config = JSON.parse(readFileSync('site.config.json', 'utf8'));
+for (const { route, html } of pages) ok((html.split(`gtm.js?id=${config.gtmId}`).length - 1) === (production ? 1 : 0), `${route}: Google tag belongs once on production pages only`);
+if (production) ok(readFileSync(path.join(dir, `${config.indexNowKey}.txt`), 'utf8') === config.indexNowKey, 'IndexNow key file');
+ok(pages.find((p) => p.route === '/privacy/').html.includes('Google Analytics') === Boolean(config.gtmId), 'privacy page must match the analytics in use');
+
 const llms = readFileSync(path.join(dir, 'llms.txt'), 'utf8');
 ok(/^# Yono Bhai\n\n> .+/.test(llms) && [...llms.matchAll(/\]\((.+?)\)/g)].map((m) => m[1]).sort().join() === locs.join(), 'llms.txt must link every sitemap page');
 

@@ -251,7 +251,10 @@ export function pages(site) {
 <h2>What stays in your browser</h2>
 <ul><li><strong>Saved platforms.</strong> We store the IDs of listings you save in local storage until you remove them or clear site data.</li>
 <li><strong>Current search and filters.</strong> We store these in session storage so the page looks the same when you return. Your browser clears them when the tab closes.</li></ul>
-<p>We do not receive either list. This site sets no cookies and runs no analytics or advertising scripts.</p>
+<p>We do not receive either list.</p>
+${config.gtmId ? `<h2>Analytics</h2>
+<p>We use Google Tag Manager and Google Analytics to see how the site is used. Google sets cookies and receives your IP address, browser and device details, the pages you view, and actions such as scrolling, using a form or opening an outbound link, including the address of that link.</p>
+<p>You can block or clear cookies in your browser, or install <a href="https://tools.google.com/dlpage/gaoptout">Google’s opt-out add-on</a>. Read <a href="https://policies.google.com/technologies/partner-sites">how Google uses this information</a>.</p>` : '<p>This site sets no cookies and runs no analytics or advertising scripts.</p>'}
 <h2>Website hosting</h2>
 <p>Like most websites, the server that delivers these pages may log your IP address, browser type and the page requested.</p>
 <h2>Referral links</h2>

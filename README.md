@@ -38,4 +38,10 @@ Green carries structure and actions. Yellow is a highlighter and marks what to c
 
 ## Analytics
 
-Nothing is sent. The page fires a `yonobhai:track` browser event for `platform_click`, `copy_link`, `save_platform`, `filter_used` and `search_no_results`, with the listing ID and placement only. Connect a provider after consent is in place, and update the privacy page at the same time.
+Production pages load the Google tag set as `gtmId` in `site.config.json`. The preview does not, so testing stays out of your reports. If you change what the tag collects, update the privacy page too.
+
+The page also fires a `yonobhai:track` browser event for `platform_click`, `copy_link`, `save_platform`, `filter_used` and `search_no_results`, with the listing ID and placement only. Nothing listens to it yet.
+
+## Search engines
+
+`node scripts/indexnow.mjs` sends every page to Bing and other IndexNow engines once `dist/` is live. `indexNowKey` is public by design. Never put a Bing Webmaster API key in this repository.

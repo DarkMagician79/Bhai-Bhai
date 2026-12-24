@@ -102,4 +102,5 @@ ${rest.filter((p) => p.path.startsWith('/guides/')).map(entry).join('\n')}
 
 ${rest.filter((p) => !p.path.startsWith('/guides/')).map(entry).join('\n')}
 `);
+if (production && config.indexNowKey) writeFileSync(path.join(outDir, `${config.indexNowKey}.txt`), config.indexNowKey);
 console.log(`Built ${all.length} pages and ${platforms.length} listings into ${path.basename(outDir)}/`);
