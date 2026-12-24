@@ -39,7 +39,6 @@ Still to do:
 - Redirect `www.yonobhaigame.com` to `yonobhaigame.com`.
 - Submit the sitemap in Google Search Console and add the site to Bing Webmaster Tools.
 - Turn off user-provided data collection in Google Analytics, or cover it on the privacy page.
-- Confirm Jaiho Slot, the only listing still `unverified`: its link opens Jaiho Play.
 - Recheck the platform websites regularly and update `data/platform-facts.json`, including its `checked` date.
 
 ## Before launch
