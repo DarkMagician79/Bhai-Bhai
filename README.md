@@ -56,7 +56,7 @@ Green carries structure and actions. Yellow is a highlighter and marks what to c
 
 ## Analytics
 
-Production pages load the Google tag set as `gtmId` in `site.config.json`. The preview does not, so testing stays out of your reports. If you change what the tag collects, update the privacy page too.
+Production pages load two tags set in `site.config.json`: Google (`gtmId`) and Umami (`umamiSrc` and `umamiId`), which also records button and link clicks. The preview loads neither, so testing stays out of your reports. If you change what a tag collects, update the privacy page too.
 
 The page also fires a `yonobhai:track` browser event for `platform_click`, `copy_link`, `save_platform`, `filter_used` and `search_no_results`, with the listing ID and placement only. Nothing listens to it yet.
 

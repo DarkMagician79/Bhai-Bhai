@@ -104,6 +104,7 @@ ${production && config.gtmId ? `<script async src="https://www.googletagmanager.
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
 </script>
+` : ''}${production && config.umamiId ? `<script defer src="${config.umamiSrc}" data-website-id="${config.umamiId}" data-auto-buttons="true"></script>
 ` : ''}<script src="${assets.js}" defer onerror="document.documentElement.classList.remove('js')"></script>
 ${schema ? `<script type="application/ld+json">${JSON.stringify(schema).replace(/</g, '\\u003c')}</script>\n` : ''}</head>
 <body>

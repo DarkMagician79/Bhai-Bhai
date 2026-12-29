@@ -119,7 +119,8 @@ ok(readFileSync(path.join(dir, 'robots.txt'), 'utf8').includes(`Sitemap: ${origi
 const config = JSON.parse(readFileSync('site.config.json', 'utf8'));
 for (const { route, html } of pages) ok((html.split(`gtm.js?id=${config.gtmId}`).length - 1) === (production ? 1 : 0), `${route}: Google tag belongs once on production pages only`);
 if (production) ok(readFileSync(path.join(dir, `${config.indexNowKey}.txt`), 'utf8') === config.indexNowKey, 'IndexNow key file');
-ok(pages.find((p) => p.route === '/privacy/').html.includes('Google Analytics') === Boolean(config.gtmId), 'privacy page must match the analytics in use');
+for (const { route, html } of pages) ok((html.split(`<script defer src="${config.umamiSrc}" data-website-id="${config.umamiId}" data-auto-buttons="true"></script>`).length - 1) === (production ? 1 : 0), `${route}: Umami tag belongs once on production pages only`);
+for (const [name, id] of [['Google Analytics', config.gtmId], ['Umami', config.umamiId]]) ok(pages.find((p) => p.route === '/privacy/').html.includes(name) === Boolean(id), `privacy page must match the analytics in use: ${name}`);
 
 const llms = readFileSync(path.join(dir, 'llms.txt'), 'utf8');
 ok(/^# Yono Bhai\n\n> .+/.test(llms) && [...llms.matchAll(/\]\((.+?)\)/g)].map((m) => m[1]).sort().join() === locs.join(), 'llms.txt must link every sitemap page');
