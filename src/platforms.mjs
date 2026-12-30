@@ -22,6 +22,30 @@ const related = (p, all) => {
   return all.filter((o) => o !== p).sort((a, b) => score(b) - score(a) || a.order - b.order).slice(0, 6).sort((a, b) => a.order - b.order);
 };
 
+// Listings whose link does not open the app's main website: the main website comes first, with its own check date.
+const mainSite = (p, name) => {
+  const m = p.facts.main;
+  if (!m) return '';
+  const when = day(m.checked);
+  return `<h2>${name}’s main website</h2>
+<div class="table-wrap facts"><table>
+<caption>What <code>${m.host}</code> showed on ${when}</caption>
+<tbody>
+<tr><th scope="row">Games claimed</th><td>${m.games}</td></tr>
+<tr><th scope="row">Games named</th><td>${esc(m.shown.join(', '))}</td></tr>
+<tr><th scope="row">Company named</th><td>“${esc(m.company)}” (not verified)</td></tr>
+<tr><th scope="row">Support email</th><td>${m.email}</td></tr>
+<tr><th scope="row">App</th><td>Android APK, about ${m.appMB} MB, dated ${day(m.appDate)}</td></tr>
+<tr><th scope="row">Web address registered</th><td>${day(m.domainDate)}</td></tr>
+<tr><th scope="row">Registration or licence number</th><td>None found on the home page</td></tr>
+</tbody></table></div>
+<h2>Claims that do not fit together</h2>
+<ul>${m.mismatch.map((x) => `<li>${x}</li>`).join('')}</ul>
+<h2>${m.host} and ${p.host}</h2>
+<p>The button on this page is a referral link, and it opens <code>${p.host}</code>, not the main website. That page claims ${p.facts.games} games and names no company. We found nothing that shows how the two are connected. The rest of this page describes <code>${p.host}</code>.</p>
+`;
+};
+
 export function platformPages({ platforms, checked }) {
   const when = day(checked);
   return platforms.map((p) => {
@@ -45,14 +69,17 @@ export function platformPages({ platforms, checked }) {
     return {
       path: `/${p.id}/`, crumbs: [], crumb: p.name, platform: p.id, h1: p.name, logo: p.logo,
       title: `${p.name}: games, app and bonus check | Yono Bhai`,
-      description: `${p.name} advertises ${f.games} games and “${f.offer}”. See the games shown, the app, ${channels ? 'support channels' : 'missing support links'} and what its website leaves out.`,
-      lead: f.opens
+      updated: f.main?.checked,
+      description: f.main ? `${p.name}’s main website is ${f.main.host}. It claims ${f.main.games} games and names a company, but some claims do not fit. See what to check first.` : `${p.name} advertises ${f.games} games and “${f.offer}”. See the games shown, the app, ${channels ? 'support channels' : 'missing support links'} and what its website leaves out.`,
+      lead: f.main
+        ? `${p.name}’s main website is ${f.main.host}. It advertises more than ${parseInt(f.main.games, 10)} games and names “${f.main.company}” as the company behind the app. The page also contains copied text and claims that do not fit together, so check it carefully.`
+        : f.opens
         ? `The ${p.name} link opens ${f.opens}, which advertises ${f.games} games${slots ? ', mostly slots' : ''}. Here is what its website says and what it leaves out.`
         : `${p.name} advertises ${f.games} games${slots ? ', mostly slots' : ''} in an Android app. Here is what its website says and what it leaves out.`,
-      body: `<p class="updated">Website checked <time datetime="${checked}">${when}</time></p>
+      body: `<p class="updated">${f.main ? `Main website checked <time datetime="${f.main.checked}">${day(f.main.checked)}</time>. Linked website checked` : 'Website checked'} <time datetime="${checked}">${when}</time></p>
 <p class="disclosure"><strong>Referral link.</strong> Yono Bhai may earn a commission if you use the link below. <a href="/referral-disclosure/">Read the disclosure</a></p>
 <p class="platform-visit"><a class="button" href="${esc(p.url)}" target="_blank" rel="sponsored noopener">Visit ${name}<span class="vh"> (opens in a new tab)</span></a> <span>Opens <code>${p.host}</code></span></p>
-<h2>${name} at a glance</h2>
+${mainSite(p, name)}<h2>${f.main ? p.host : name} at a glance</h2>
 <div class="table-wrap facts"><table>
 <caption>What the website showed on ${when}</caption>
 <tbody>
@@ -77,7 +104,7 @@ ${notes.length ? `<h2>Check this first</h2>\n<ul>${notes.map((n) => `<li>${n}</l
 <p>The website shows “${esc(f.offer)}” beside the download button. ${offerText(f.offer)}</p>
 <p>We found no eligibility rules, deposit condition, expiry date or withdrawal terms, so treat the offer as unconfirmed. Use our <a href="/guides/bonus-terms/">guide to bonus terms</a> to check it inside the app before you pay anything.</p>
 <h2>The app</h2>
-<p>The download button gives you an APK file of about ${f.appMB} MB, not a Google Play page. Android asks for extra permission to install a file this way, and it skips Google Play’s review. The page we saw has no iPhone download.</p>
+${f.main ? `<p>The download button gives you an APK file of about ${f.appMB} MB straight from the website. Android asks for extra permission to install a file this way. The page we saw has no iPhone download.</p>` : `<p>The download button gives you an APK file of about ${f.appMB} MB, not a Google Play page. Android asks for extra permission to install a file this way, and it skips Google Play’s review. The page we saw has no iPhone download.</p>`}
 <h2>Support</h2>
 <p>${channels
     ? `The website links to ${channels === 1 ? 'one channel' : `${channels} channels`}: ${list(f.channels)}. Open them from the platform’s own website, because lookalike accounts are common. Support staff should never need your password or a verification code.`

@@ -45,7 +45,7 @@ export function layout(site, page) {
       { '@type': 'WebSite', ...web, name: 'Yono Bhai', url: `${config.origin}/`, inLanguage: 'en', publisher: org },
       {
         '@type': page.type || 'WebPage', '@id': `${canonical}#webpage`, url: canonical, name: page.title, description: page.description,
-        inLanguage: 'en', dateModified: config.contentUpdated, isPartOf: web,
+        inLanguage: 'en', dateModified: page.updated || config.contentUpdated, isPartOf: web,
         ...(crumbs && { breadcrumb: { '@id': `${canonical}#breadcrumb` } }),
       },
       ...(page.article ? [{

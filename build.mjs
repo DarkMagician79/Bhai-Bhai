@@ -76,7 +76,7 @@ for (const page of all) {
 const urls = all.filter((p) => !p.noindex);
 writeFileSync(path.join(outDir, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map((p) => `  <url><loc>${config.origin}${p.path}</loc><lastmod>${config.contentUpdated}</lastmod></url>`).join('\n')}
+${urls.map((p) => `  <url><loc>${config.origin}${p.path}</loc><lastmod>${p.updated || config.contentUpdated}</lastmod></url>`).join('\n')}
 </urlset>
 `);
 writeFileSync(path.join(outDir, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${config.origin}/sitemap.xml\n`);

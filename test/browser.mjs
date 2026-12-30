@@ -322,7 +322,7 @@ for (const width of [320, 390]) for (const half of [0, 1]) tests[`platform pages
   for (const r of platformRoutes.filter((_, i) => i % 2 === half)) {
     await page.goto(base + r);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${r} overflows`);
-    assert.ok(await page.locator('.facts').evaluate((e) => e.scrollWidth <= e.clientWidth + 1), `${r} facts table is cut off`);
+    assert.ok(await page.locator('.facts').evaluateAll((all) => all.length > 0 && all.every((e) => e.scrollWidth <= e.clientWidth + 1)), `${r} facts table is cut off`);
     assert.ok(await page.locator('.platform-visit a').isVisible(), r);
     assert.ok(await page.locator('.head-title img').evaluate((i) => i.complete && i.naturalWidth === 168), `${r} logo`);
   }
