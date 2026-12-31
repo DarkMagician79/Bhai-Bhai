@@ -27,23 +27,39 @@ const mainSite = (p, name) => {
   const m = p.facts.main;
   if (!m) return '';
   const when = day(m.checked);
+  const rows = [
+    ['Games claimed', m.games],
+    ['Games named', esc(m.shown.join(', '))],
+    m.companies ? ['Companies named', `${list(m.companies.map((c) => `“${esc(c)}”`))} (not verified)`] : ['Company named', `“${esc(m.company)}” (not verified)`],
+    ['Support email', m.email],
+    ['App', `Android APK, about ${m.appMB} MB${m.appDate ? `, dated ${day(m.appDate)}` : ''}`],
+    m.age && ['Age rule', esc(m.age)],
+    m.excluded && ['Regions its terms exclude', esc(list(m.excluded))],
+    ['Web address registered', day(m.domainDate)],
+    ['Registration or licence number', m.noLicence || 'None found on the home page'],
+  ].filter(Boolean);
   return `<h2>${name}’s main website</h2>
 <div class="table-wrap facts"><table>
 <caption>What <code>${m.host}</code> showed on ${when}</caption>
 <tbody>
-<tr><th scope="row">Games claimed</th><td>${m.games}</td></tr>
-<tr><th scope="row">Games named</th><td>${esc(m.shown.join(', '))}</td></tr>
-<tr><th scope="row">Company named</th><td>“${esc(m.company)}” (not verified)</td></tr>
-<tr><th scope="row">Support email</th><td>${m.email}</td></tr>
-<tr><th scope="row">App</th><td>Android APK, about ${m.appMB} MB, dated ${day(m.appDate)}</td></tr>
-<tr><th scope="row">Web address registered</th><td>${day(m.domainDate)}</td></tr>
-<tr><th scope="row">Registration or licence number</th><td>None found on the home page</td></tr>
+${rows.map(([k, v]) => `<tr><th scope="row">${k}</th><td>${v}</td></tr>`).join('\n')}
 </tbody></table></div>
-<h2>Claims that do not fit together</h2>
+${m.compare ? `<h2>Which games does ${name} show?</h2>
+<p>The two websites do not show the same list.</p>
+<div class="table-wrap facts"><table>
+<caption>Games shown on <code>${m.host}</code> (main website) and <code>${p.host}</code> (linked website)</caption>
+<thead><tr><th scope="col">Game</th><th scope="col">Main</th><th scope="col">Linked</th></tr></thead>
+<tbody>
+${m.compare.map(([g, a, b]) => `<tr><th scope="row">${esc(g)}</th><td>${a}</td><td>${b}</td></tr>`).join('\n')}
+</tbody></table></div>
+` : ''}<h2>Claims that do not fit together</h2>
 <ul>${m.mismatch.map((x) => `<li>${x}</li>`).join('')}</ul>
-<h2>${m.host} and ${p.host}</h2>
-<p>The button on this page is a referral link, and it opens <code>${p.host}</code>, not the main website. That page claims ${p.facts.games} games and names no company. We found nothing that shows how the two are connected. The rest of this page describes <code>${p.host}</code>.</p>
-`;
+${m.linked ? `<h2>Are ${m.host} and ${p.host} connected?</h2>
+<p>${m.linked} The rest of this page describes <code>${p.host}</code>.</p>` : `<h2>${m.host} and ${p.host}</h2>
+<p>The button on this page is a referral link, and it opens <code>${p.host}</code>, not the main website. That page claims ${p.facts.games} games and names no company. We found nothing that shows how the two are connected. The rest of this page describes <code>${p.host}</code>.</p>`}
+${m.yono ? `<h2>Is ${name} a Yono app?</h2>
+<p>${m.yono}</p>
+` : ''}`;
 };
 
 export function platformPages({ platforms, checked }) {
@@ -70,8 +86,8 @@ export function platformPages({ platforms, checked }) {
       path: `/${p.id}/`, crumbs: [], crumb: p.name, platform: p.id, h1: p.name, logo: p.logo,
       title: `${p.name}: games, app and bonus check | Yono Bhai`,
       updated: f.main?.checked,
-      description: f.main ? `${p.name}’s main website is ${f.main.host}. It claims ${f.main.games} games and names a company, but some claims do not fit. See what to check first.` : `${p.name} advertises ${f.games} games and “${f.offer}”. See the games shown, the app, ${channels ? 'support channels' : 'missing support links'} and what its website leaves out.`,
-      lead: f.main
+      description: f.main?.description ? f.main.description : f.main ? `${p.name}’s main website is ${f.main.host}. It claims ${f.main.games} games and names a company, but some claims do not fit. See what to check first.` : `${p.name} advertises ${f.games} games and “${f.offer}”. See the games shown, the app, ${channels ? 'support channels' : 'missing support links'} and what its website leaves out.`,
+      lead: f.main?.lead ? f.main.lead : f.main
         ? `${p.name}’s main website is ${f.main.host}. It advertises more than ${parseInt(f.main.games, 10)} games and names “${f.main.company}” as the company behind the app. The page also contains copied text and claims that do not fit together, so check it carefully.`
         : f.opens
         ? `The ${p.name} link opens ${f.opens}, which advertises ${f.games} games${slots ? ', mostly slots' : ''}. Here is what its website says and what it leaves out.`
