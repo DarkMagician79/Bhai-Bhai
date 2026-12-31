@@ -310,6 +310,31 @@ tests['footer links stay available if the script fails'] = async ({ page }) => {
   await page.locator('.footer-group a').first().waitFor({ state: 'visible' });
 };
 
+for (const width of [390, 960, 1024, 1280, 1366, 1440, 1920]) tests[`social links stay clear of the page at ${width}px`] = async ({ page }) => {
+  await page.setViewportSize({ width, height: 640 });
+  for (const r of ['/', '/contact/', '/101z/']) {
+    await page.goto(base + r);
+    const rail = page.locator('.social');
+    assert.equal(await rail.locator('a').count(), 5);
+    if (width < 960) { assert.equal(await rail.evaluate((e) => getComputedStyle(e).position), 'static'); continue; }
+    const covered = await page.evaluate(async () => {
+      const out = new Set();
+      const s = document.querySelector('.social').getBoundingClientRect();
+      if (s.top < 64 || s.bottom > innerHeight || s.right > innerWidth) out.add('rail leaves the screen');
+      for (let y = 0; y < document.documentElement.scrollHeight; y += 300) {
+        scrollTo({ top: y, behavior: 'instant' });
+        for (const e of document.querySelectorAll('main :is(a, button, p, li, h1, h2, h3, td, input, select), footer :is(a, p, h2)')) {
+          if (e.closest('.social')) continue;
+          const b = e.getBoundingClientRect();
+          if (b.width && b.right > s.left && b.left < s.right && b.bottom > s.top && b.top < s.bottom) out.add(e.outerHTML.slice(0, 80));
+        }
+      }
+      return [...out];
+    });
+    assert.deepEqual(covered, [], r);
+  }
+};
+
 tests['a card title opens its platform page'] = async ({ page }) => {
   assert.equal(platformRoutes.length, 61);
   await page.goto(base);

@@ -3,6 +3,13 @@
   "contactEmail": "",
   "operatorName": "",
   "locationAndAudienceConfirmed": false,
+  "social": {
+    "telegram": "https://t.me/yonobhaigame",
+    "facebook": "https://www.facebook.com/OfficialYonoBhai",
+    "instagram": "https://www.instagram.com/officialyonobhai/",
+    "youtube": "https://www.youtube.com/@OfficialYonoBhaiGame",
+    "pinterest": "https://in.pinterest.com/OfficialYonoBhai/"
+  },
   "contentUpdated": "2026-12-29",
   "gtmId": "GTM-N4XNDDM5",
   "umamiSrc": "https://stats.ind1top.com/script.js",

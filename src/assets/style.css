@@ -277,6 +277,18 @@ tbody th { font-weight: 650; }
 .footer-end { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; margin-top: 16px; }
 .footer-end a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 650; }
 
+/* Social links: a row in the footer, and a rail on the right edge from 960px, where there is room beside the page. */
+.social { margin-top: 20px; }
+.social h2 { font-size: 1.125rem; color: #fff; letter-spacing: 0; }
+.social ul { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; padding: 0; list-style: none; }
+.site-footer .social a { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 11px; color: #fff; }
+.site-footer .social a:hover { filter: brightness(1.12); }
+.social-telegram { background: #229ed9; }
+.social-facebook { background: #1877f2; }
+.social-instagram { background: linear-gradient(45deg, #f09433, #dc2743 50%, #bc1888); }
+.site-footer .social .social-youtube { background: #fff; color: #f00; }
+.social-pinterest { background: #e60023; }
+
 /* Closed from the first paint, so the page does not jump when the script adds the buttons. */
 @media (max-width: 767.98px) {
   .js .footer-groups:not(.ready) ul { display: none; }
@@ -333,7 +345,15 @@ tbody th { font-weight: 650; }
   .hero-grid { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 64px; padding-block: 64px 60px; }
   .answer { padding: 28px; }
   .help-grid { grid-template-columns: 1fr 1fr; gap: 64px; }
+  .social { position: fixed; right: 0; top: 50%; z-index: 9; margin: 0; padding: 5px; border-radius: 14px 0 0 14px; background: var(--deep); box-shadow: 0 0 0 1px #ffffff2b; transform: translateY(-50%); }
+  .social h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .social ul { flex-direction: column; gap: 6px; margin: 0; }
 }
+/* Until the page has wide margins of its own, keep the rail clear of the content. */
+@media (min-width: 960px) and (max-width: 1399.98px) {
+  .wrap { padding-inline: 68px; }
+}
+@media print { .social { display: none; } }
 @media (min-width: 1200px) {
   .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }

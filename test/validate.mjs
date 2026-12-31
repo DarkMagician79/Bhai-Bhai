@@ -42,7 +42,7 @@ for (const r of register) {
   const id = data.find((d) => d.name === r.name).id;
   ok(c[0].hrefs.length === 2 && c[0].hrefs[0] === `/${id}/` && decode(c[0].hrefs[1]) === r.url, `${r.name}: URL differs from the plan`);
   const own = pages.find((p) => p.route === `/${id}/`)?.html || '';
-  const outbound = [...own.matchAll(/<a [^>]*href="(https?:[^"]+)"[^>]*>/g)];
+  const outbound = [...own.replace(/<nav class="social"[\s\S]*?<\/nav>/, '').matchAll(/<a [^>]*href="(https?:[^"]+)"[^>]*>/g)];
   ok(outbound.length === 1 && decode(outbound[0][1]) === r.url && /rel="sponsored noopener"/.test(outbound[0][0]), `${r.name}: its page must hold one outbound link, the plan's`);
   ok(own.indexOf('may earn a commission') > 0 && own.indexOf('may earn a commission') < own.indexOf(outbound[0]?.[0]), `${r.name}: disclosure must precede the link`);
   ok(own.includes(`“${facts.platforms[id].offer}”`) && own.includes(`datetime="${facts.checked}"`), `${r.name}: facts missing from its page`);
@@ -119,6 +119,11 @@ ok(readFileSync(path.join(dir, 'robots.txt'), 'utf8').includes(`Sitemap: ${origi
 const config = JSON.parse(readFileSync('site.config.json', 'utf8'));
 for (const { route, html } of pages) ok((html.split(`gtm.js?id=${config.gtmId}`).length - 1) === (production ? 1 : 0), `${route}: Google tag belongs once on production pages only`);
 if (production) ok(readFileSync(path.join(dir, `${config.indexNowKey}.txt`), 'utf8') === config.indexNowKey, 'IndexNow key file');
+for (const { route, html } of pages) {
+  const social = html.match(/<nav class="social"[\s\S]*?<\/nav>/)?.[0] || '';
+  const links = [...social.matchAll(/<a [^>]*href="([^"]+)"[^>]*>/g)];
+  ok(links.map((l) => decode(l[1])).join() === Object.values(config.social).join() && links.every(([tag]) => /target="_blank" rel="me noopener" aria-label="Yono Bhai on \w+/.test(tag)), `${route}: social links`);
+}
 for (const { route, html } of pages) ok((html.split(`<script defer src="${config.umamiSrc}" data-website-id="${config.umamiId}" data-auto-buttons="true"></script>`).length - 1) === (production ? 1 : 0), `${route}: Umami tag belongs once on production pages only`);
 for (const [name, id] of [['Google Analytics', config.gtmId], ['Umami', config.umamiId]]) ok(pages.find((p) => p.route === '/privacy/').html.includes(name) === Boolean(id), `privacy page must match the analytics in use: ${name}`);
 
