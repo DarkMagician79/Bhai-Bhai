@@ -311,11 +311,13 @@ tbody th { font-weight: 650; }
   .card-actions { flex-direction: column; padding-top: 12px; }
   .visit, .copy { width: 100%; flex: none; padding-inline: 6px; font-size: .875rem; }
 }
-@media (max-width: 389px) {
+@media (max-width: 413.98px) {
   .bar { gap: 0; }
+  .tool { padding-inline: 8px; }
+}
+@media (max-width: 389px) {
   .wordmark { font-size: 1.15rem; gap: 8px; }
   .wordmark img { width: 40px; height: 40px; }
-  .tool { padding-inline: 8px; }
   .hero h1 { line-height: 1.18; }
 }
 @media (max-width: 359px) {

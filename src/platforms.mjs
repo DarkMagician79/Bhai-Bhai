@@ -23,6 +23,7 @@ const related = (p, all) => {
 };
 
 // Listings whose link does not open the app's main website: the main website comes first, with its own check date.
+// main.before holds question sections ({ h, html }) shown above the main website table.
 const mainSite = (p, name) => {
   const m = p.facts.main;
   if (!m) return '';
@@ -38,7 +39,7 @@ const mainSite = (p, name) => {
     ['Web address registered', day(m.domainDate)],
     ['Registration or licence number', m.noLicence || 'None found on the home page'],
   ].filter(Boolean);
-  return `<h2>${name}’s main website</h2>
+  return `${(m.before || []).map((s) => `<h2>${s.h}</h2>\n${s.html}\n`).join('')}<h2>${name}’s main website</h2>
 <div class="table-wrap facts"><table>
 <caption>What <code>${m.host}</code> showed on ${when}</caption>
 <tbody>
@@ -94,7 +95,7 @@ export function platformPages({ platforms, checked }) {
         : `${p.name} advertises ${f.games} games${slots ? ', mostly slots' : ''} in an Android app. Here is what its website says and what it leaves out.`,
       body: `<p class="updated">${f.main ? `Main website checked <time datetime="${f.main.checked}">${day(f.main.checked)}</time>. Linked website checked` : 'Website checked'} <time datetime="${checked}">${when}</time></p>
 <p class="disclosure"><strong>Referral link.</strong> Yono Bhai may earn a commission if you use the link below. <a href="/referral-disclosure/">Read the disclosure</a></p>
-<p class="platform-visit"><a class="button" href="${esc(p.url)}" target="_blank" rel="sponsored noopener">Visit ${name}<span class="vh"> (opens in a new tab)</span></a> <span>Opens <code>${p.host}</code></span></p>
+<p class="platform-visit"><a class="button" href="${esc(p.url)}" target="_blank" rel="sponsored nofollow noopener">Visit ${name}<span class="vh"> (opens in a new tab)</span></a> <span>Opens <code>${p.host}</code></span></p>
 ${mainSite(p, name)}<h2>${f.main ? p.host : name} at a glance</h2>
 <div class="table-wrap facts"><table>
 <caption>What the website showed on ${when}</caption>

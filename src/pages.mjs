@@ -12,7 +12,7 @@ const card = (p) => `<li class="card" id="p-${p.id}" data-id="${p.id}" data-orde
 <div class="card-top">${p.logo ? `<img class="tile" src="${p.logo}" alt="" width="56" height="56" loading="lazy" decoding="async">` : `<span class="tile" aria-hidden="true">${initials(p.name)}</span>`}<h3><a href="/${p.id}/">${esc(p.name)}</a></h3>
 <button class="save js-only" type="button">${icons.save}<span class="save-text">Save</span><span class="vh save-extra"> ${esc(p.name)}</span></button></div>
 <p class="host"><span class="vh">Destination: </span><span class="host-text">${p.host.replace(/\.(?=[^.]+$)/, '<wbr>.')}</span></p>
-${p.shared ? `<p class="shared">${esc(p.shared)}</p>\n` : ''}<div class="card-actions"><a class="visit" href="${esc(p.url)}" target="_blank" rel="sponsored noopener">Visit ${esc(p.name)}<span class="vh"> (opens in a new tab)</span></a><button class="copy js-only" type="button"><span class="copy-text">Copy link</span><span class="vh"> for ${esc(p.name)}</span></button></div>
+${p.shared ? `<p class="shared">${esc(p.shared)}</p>\n` : ''}<div class="card-actions"><a class="visit" href="${esc(p.url)}" target="_blank" rel="sponsored nofollow noopener">Visit ${esc(p.name)}<span class="vh"> (opens in a new tab)</span></a><button class="copy js-only" type="button"><span class="copy-text">Copy link</span><span class="vh"> for ${esc(p.name)}</span></button></div>
 </li>`;
 
 function home({ platforms }) {

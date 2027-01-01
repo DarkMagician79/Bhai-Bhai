@@ -310,6 +310,16 @@ tests['footer links stay available if the script fails'] = async ({ page }) => {
   await page.locator('.footer-group a').first().waitFor({ state: 'visible' });
 };
 
+// A desktop window's scrollbar takes about 15px that the style rules still count, so leave room for it.
+tests['the header fits at every narrow width'] = async ({ page }) => {
+  await page.goto(base);
+  for (const width of [375, 383, 389, 390, 398, 412, 413, 414, 430, 480]) {
+    await page.setViewportSize({ width, height: 700 });
+    const right = await page.evaluate(() => document.querySelector('.menu-open').getBoundingClientRect().right);
+    assert.ok(right <= width - 15, `${width}px: menu button ends at ${right}`);
+  }
+};
+
 for (const width of [390, 960, 1024, 1280, 1366, 1440, 1920]) tests[`social links stay clear of the page at ${width}px`] = async ({ page }) => {
   await page.setViewportSize({ width, height: 640 });
   for (const r of ['/', '/contact/', '/101z/']) {

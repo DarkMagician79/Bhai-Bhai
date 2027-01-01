@@ -43,12 +43,12 @@ for (const r of register) {
   ok(c[0].hrefs.length === 2 && c[0].hrefs[0] === `/${id}/` && decode(c[0].hrefs[1]) === r.url, `${r.name}: URL differs from the plan`);
   const own = pages.find((p) => p.route === `/${id}/`)?.html || '';
   const outbound = [...own.replace(/<nav class="social"[\s\S]*?<\/nav>/, '').matchAll(/<a [^>]*href="(https?:[^"]+)"[^>]*>/g)];
-  ok(outbound.length === 1 && decode(outbound[0][1]) === r.url && /rel="sponsored noopener"/.test(outbound[0][0]), `${r.name}: its page must hold one outbound link, the plan's`);
+  ok(outbound.length === 1 && decode(outbound[0][1]) === r.url && /rel="sponsored nofollow noopener"/.test(outbound[0][0]), `${r.name}: its page must hold one outbound link, the plan's`);
   ok(own.indexOf('may earn a commission') > 0 && own.indexOf('may earn a commission') < own.indexOf(outbound[0]?.[0]), `${r.name}: disclosure must precede the link`);
   ok(own.includes(`“${facts.platforms[id].offer}”`) && own.includes(`datetime="${facts.checked}"`), `${r.name}: facts missing from its page`);
   ok(!/&(?!amp;)/.test(c[0].hrefs[1]), `${r.name}: unescaped ampersand`);
   ok(c[0].host === new URL(r.url).hostname, `${r.name}: hostname`);
-  ok(/rel="sponsored noopener"/.test(c[0].tag) && /target="_blank"/.test(c[0].tag), `${r.name}: rel or target`);
+  ok(/rel="sponsored nofollow noopener"/.test(c[0].tag) && /target="_blank"/.test(c[0].tag), `${r.name}: rel or target`);
 }
 const logos = [...home.matchAll(/id="p-([^"]+)"[\s\S]*?class="card-top">(?:<img class="tile" src="\/assets\/logos\/([^".]+)\.webp)?/g)];
 ok(logos.length === 61 && logos.every(([, id, file]) => !file || file === id), 'a logo is on the wrong card');
